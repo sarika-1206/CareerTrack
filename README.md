@@ -1,57 +1,56 @@
 # CareerTrack – Job & Internship Application Manager
 
-CareerTrack is a MERN stack web application that helps users manage and track their job and internship applications in one place.
+A full-stack MERN application that helps users organize, manage, and track their job and internship applications in one place.
 
-## Features
+## 🌐 Live Demo
 
-- User registration and login
-- Secure password hashing using bcrypt
-- JWT-based authentication
-- Add new job and internship applications
-- View all applications
-- Edit application details
-- Delete applications
-- Search applications by company or job role
-- Filter applications by status
-- Dashboard with application statistics
-- User profile page
-- Input validation and error handling
+**Live Application:** https://career-track-ukuh.vercel.app/
 
-## Technology Stack
+**GitHub Repository:** https://github.com/sarika-1206/CareerTrack
+
+## ✨ Features
+
+- **User Authentication:** Secure registration and login using JWT authentication and password hashing.
+- **Dashboard Analytics:** View total applications, interviews, rejections, and offers.
+- **Application Management:** Add, view, edit, and delete job or internship applications.
+- **Application Status Tracking:** Track applications through Applied, Shortlisted, Interview, Selected, and Rejected statuses.
+- **Search and Filtering:** Easily find applications using search and status filters.
+- **Interview Scheduling:** Record interview dates and view upcoming interviews.
+- **Profile Management:** Access your profile and manage your account.
+- **Responsive Design:** User-friendly interface across different screen sizes.
+
+## 🛠️ Tech Stack
 
 **Frontend**
 - React.js
 - Vite
+- JavaScript
+- CSS
 - Axios
 - React Router
 - Lucide React
-- CSS
 
 **Backend**
 - Node.js
 - Express.js
-- MongoDB
-- Mongoose
-- JWT
+- REST API
+- JWT Authentication
 - bcryptjs
 
-**Testing**
+**Database**
+- MongoDB Atlas
+- Mongoose
+
+**Tools & Deployment**
+- Git and GitHub
+- Vercel
 - Jest
 - Supertest
 
-## Project Structure
+## 📂 Project Structure
 
 ```text
 CareerTrack/
-│
-├── frontend/
-│   └── src/
-│       ├── components/
-│       ├── pages/
-│       ├── services/
-│       ├── App.jsx
-│       └── index.css
-│
 ├── backend/
 │   ├── config/
 │   ├── controllers/
@@ -60,19 +59,28 @@ CareerTrack/
 │   ├── routes/
 │   ├── tests/
 │   ├── app.js
+│   ├── index.js
 │   ├── server.js
 │   └── package.json
 │
-├── .gitignore
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   ├── App.jsx
+│   │   └── index.css
+│   └── package.json
+│
 └── README.md
 ```
 
-## Installation and Setup
+## ⚙️ Installation and Setup
 
 ### 1. Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/sarika-1206/CareerTrack.git
 cd CareerTrack
 ```
 
@@ -88,7 +96,7 @@ Create a `.env` file inside the backend folder:
 ```env
 PORT=5000
 MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_secure_jwt_secret
+JWT_SECRET=your_secret_key
 ```
 
 Start the backend:
@@ -97,10 +105,6 @@ Start the backend:
 npm run dev
 ```
 
-The backend runs at:
-
-`http://localhost:5000`
-
 ### 3. Frontend Setup
 
 Open another terminal:
@@ -108,59 +112,54 @@ Open another terminal:
 ```bash
 cd CareerTrack/frontend
 npm install
+```
+
+Create a `.env` file inside the frontend folder:
+
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+Start the frontend:
+
+```bash
 npm run dev
 ```
 
-Open the frontend URL displayed in your terminal, usually:
+Open the local URL displayed by Vite in your browser.
 
-`http://localhost:5173`
+## 🧪 Backend Testing
 
-## API Endpoints
+The backend includes automated API tests using Jest and Supertest.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/auth/register` | Register a user |
-| POST | `/api/auth/login` | Login |
-| GET | `/api/applications` | Get applications |
-| POST | `/api/applications` | Add application |
-| PUT | `/api/applications/:id` | Update application |
-| DELETE | `/api/applications/:id` | Delete application |
-
-Application endpoints require JWT authentication.
-
-## Running Backend Tests
-
-Navigate to the backend folder:
+Run:
 
 ```bash
 cd backend
 npm test
 ```
 
-Run tests with coverage:
+## 🔐 Security
 
-```bash
-npx jest --coverage --runInBand
-```
-
-The project currently includes 18 passing backend tests.
-
-## Security
-
-- Passwords are hashed before storage.
-- JWT authentication protects application routes.
-- Application records are associated with their respective users.
+- Passwords are hashed using bcryptjs.
+- JWT is used for authentication.
 - Environment variables are used for sensitive configuration.
-- Input validation is implemented for application data.
+- Environment files are excluded from Git using `.gitignore`.
 
-## Future Improvements
+## 🚀 Deployment
 
-- Deployment with a public URL
-- Email notifications
-- Advanced application analytics
-- Resume management
-- Interview scheduling
+- Frontend: Vercel
+- Backend: Vercel
+- Database: MongoDB Atlas
 
-## Author
+## 👩‍💻 Developer
 
-Developed as part of a Software Developer Internship practical assessment.
+**Sarika G**
+
+GitHub: https://github.com/sarika-1206
+
+LinkedIn: https://www.linkedin.com/in/sarika-g-891027382
+
+---
+
+*CareerTrack – Organize your applications. Track your progress. Stay career-ready.*
