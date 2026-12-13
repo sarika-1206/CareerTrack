@@ -1,7 +1,6 @@
-
 import { useState } from "react";
 import API from "../services/api";
-import { Pencil, Trash2, Save, X, Search } from "lucide-react";
+import { Pencil, Trash2, Save, X, Search, CalendarDays } from "lucide-react";
 
 function ApplicationList({ applications, onApplicationsChanged }) {
     const [editingId, setEditingId] = useState(null);
@@ -18,6 +17,9 @@ function ApplicationList({ applications, onApplicationsChanged }) {
             company: app.company,
             role: app.role,
             appliedDate: app.appliedDate.split("T")[0],
+            interviewDate: app.interviewDate
+                ? app.interviewDate.split("T")[0]
+                : "",
             jobLink: app.jobLink || "",
             status: app.status
         });
@@ -29,7 +31,18 @@ function ApplicationList({ applications, onApplicationsChanged }) {
         try {
             setError("");
 
-            await API.put(`/applications/${id}`, editData);
+            if (
+                editData.interviewDate &&
+                editData.interviewDate < editData.appliedDate
+            ) {
+                setError("Interview date cannot be before the applied date.");
+                return;
+            }
+
+            await API.put(`/applications/${id}`, {
+                ...editData,
+                interviewDate: editData.interviewDate || null
+            });
 
             setEditingId(null);
             onApplicationsChanged();
@@ -114,10 +127,14 @@ function ApplicationList({ applications, onApplicationsChanged }) {
                 <div className="application-card" key={app._id}>
                     {editingId === app._id ? (
                         <div className="edit-form">
+
                             <input
                                 value={editData.company}
                                 onChange={(e) =>
-                                    setEditData({ ...editData, company: e.target.value })
+                                    setEditData({
+                                        ...editData,
+                                        company: e.target.value
+                                    })
                                 }
                                 placeholder="Company name"
                             />
@@ -125,16 +142,35 @@ function ApplicationList({ applications, onApplicationsChanged }) {
                             <input
                                 value={editData.role}
                                 onChange={(e) =>
-                                    setEditData({ ...editData, role: e.target.value })
+                                    setEditData({
+                                        ...editData,
+                                        role: e.target.value
+                                    })
                                 }
                                 placeholder="Job role"
                             />
 
+                            <label>Applied Date</label>
                             <input
                                 type="date"
                                 value={editData.appliedDate}
                                 onChange={(e) =>
-                                    setEditData({ ...editData, appliedDate: e.target.value })
+                                    setEditData({
+                                        ...editData,
+                                        appliedDate: e.target.value
+                                    })
+                                }
+                            />
+
+                            <label>Interview Date</label>
+                            <input
+                                type="date"
+                                value={editData.interviewDate}
+                                onChange={(e) =>
+                                    setEditData({
+                                        ...editData,
+                                        interviewDate: e.target.value
+                                    })
                                 }
                             />
 
@@ -142,7 +178,10 @@ function ApplicationList({ applications, onApplicationsChanged }) {
                                 type="url"
                                 value={editData.jobLink}
                                 onChange={(e) =>
-                                    setEditData({ ...editData, jobLink: e.target.value })
+                                    setEditData({
+                                        ...editData,
+                                        jobLink: e.target.value
+                                    })
                                 }
                                 placeholder="Job link"
                             />
@@ -150,7 +189,10 @@ function ApplicationList({ applications, onApplicationsChanged }) {
                             <select
                                 value={editData.status}
                                 onChange={(e) =>
-                                    setEditData({ ...editData, status: e.target.value })
+                                    setEditData({
+                                        ...editData,
+                                        status: e.target.value
+                                    })
                                 }
                             >
                                 <option value="Applied">Applied</option>
@@ -178,6 +220,14 @@ function ApplicationList({ applications, onApplicationsChanged }) {
                                     Applied on:{" "}
                                     {new Date(app.appliedDate).toLocaleDateString()}
                                 </small>
+
+                                {app.interviewDate && (
+                                    <p className="interview-date">
+                                        <CalendarDays size={15} />
+                                        Interview:{" "}
+                                        {new Date(app.interviewDate).toLocaleDateString()}
+                                    </p>
+                                )}
                             </div>
 
                             <div className="application-actions">

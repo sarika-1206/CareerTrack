@@ -4,11 +4,12 @@ import API from "../services/api";
 import { useNavigate } from "react-router-dom";
 import {
     Briefcase,
-    Clock,
     Users,
+    XCircle,
     Trophy,
     LogOut,
-    User
+    User,
+    CalendarDays
 } from "lucide-react";
 
 import ApplicationForm from "../components/ApplicationForm";
@@ -45,19 +46,44 @@ function Dashboard() {
         navigate("/");
     };
 
+    // Dashboard Analytics
     const total = applications.length;
-
-    const pending = applications.filter(
-        app => app.status === "Applied"
-    ).length;
 
     const interviews = applications.filter(
         app => app.status === "Interview"
     ).length;
 
-    const selected = applications.filter(
+    const rejected = applications.filter(
+        app => app.status === "Rejected"
+    ).length;
+
+    const offers = applications.filter(
         app => app.status === "Selected"
     ).length;
+
+    // Upcoming Interview Calendar
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const upcomingInterviews = applications
+        .filter(app => {
+            if (!app.interviewDate) return false;
+
+            const interviewDate = new Date(app.interviewDate);
+            return interviewDate >= today;
+        })
+        .sort(
+            (a, b) =>
+                new Date(a.interviewDate) - new Date(b.interviewDate)
+        );
+
+    const formatDate = (date) => {
+        return new Date(date).toLocaleDateString("en-IN", {
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        });
+    };
 
     return (
         <div className="dashboard-container">
@@ -95,6 +121,7 @@ function Dashboard() {
                     Keep track of your career opportunities.
                 </p>
 
+                {/* Dashboard Analytics */}
                 <div className="stats-grid">
 
                     <div className="stat-card">
@@ -104,24 +131,57 @@ function Dashboard() {
                     </div>
 
                     <div className="stat-card">
-                        <Clock />
-                        <h3>Applied</h3>
-                        <p>{pending}</p>
-                    </div>
-
-                    <div className="stat-card">
                         <Users />
                         <h3>Interviews</h3>
                         <p>{interviews}</p>
                     </div>
 
                     <div className="stat-card">
+                        <XCircle />
+                        <h3>Rejected</h3>
+                        <p>{rejected}</p>
+                    </div>
+
+                    <div className="stat-card">
                         <Trophy />
-                        <h3>Selected</h3>
-                        <p>{selected}</p>
+                        <h3>Offers</h3>
+                        <p>{offers}</p>
                     </div>
 
                 </div>
+
+                {/* Interview Calendar */}
+                <section className="interview-calendar">
+                    <h2>
+                        <CalendarDays size={22} />
+                        Upcoming Interviews
+                    </h2>
+
+                    {upcomingInterviews.length === 0 ? (
+                        <p>No upcoming interviews scheduled.</p>
+                    ) : (
+                        <div className="interview-list">
+                            {upcomingInterviews.map(app => (
+                                <div
+                                    className="interview-card"
+                                    key={app._id}
+                                >
+                                    <div>
+                                        <h3>{app.company}</h3>
+                                        <p>{app.role}</p>
+                                    </div>
+
+                                    <div className="interview-date">
+                                        <CalendarDays size={18} />
+                                        <span>
+                                            {formatDate(app.interviewDate)}
+                                        </span>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </section>
 
                 <ApplicationForm
                     onApplicationAdded={fetchApplications}

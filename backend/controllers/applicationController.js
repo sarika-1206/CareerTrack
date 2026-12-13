@@ -1,4 +1,3 @@
-
 const mongoose = require("mongoose");
 const Application = require("../models/Application");
 
@@ -20,6 +19,11 @@ const isValidUrl = (url) => {
     }
 };
 
+// Validate date
+const isValidDate = (date) => {
+    return !isNaN(Date.parse(date));
+};
+
 // Add a new application
 const addApplication = async (req, res) => {
     try {
@@ -27,6 +31,7 @@ const addApplication = async (req, res) => {
             company,
             role,
             appliedDate,
+            interviewDate,
             jobLink,
             status
         } = req.body;
@@ -43,9 +48,21 @@ const addApplication = async (req, res) => {
             });
         }
 
-        if (isNaN(Date.parse(appliedDate))) {
+        if (!isValidDate(appliedDate)) {
             return res.status(400).json({
                 message: "Please enter a valid applied date"
+            });
+        }
+
+        if (
+            interviewDate &&
+            (
+                !isValidDate(interviewDate) ||
+                new Date(interviewDate) < new Date(appliedDate)
+            )
+        ) {
+            return res.status(400).json({
+                message: "Please enter a valid interview date after the applied date"
             });
         }
 
@@ -66,6 +83,7 @@ const addApplication = async (req, res) => {
             company: company.trim(),
             role: role.trim(),
             appliedDate,
+            interviewDate: interviewDate || null,
             jobLink: jobLink || "",
             status: status || "Applied"
         });
@@ -113,6 +131,7 @@ const updateApplication = async (req, res) => {
             "company",
             "role",
             "appliedDate",
+            "interviewDate",
             "jobLink",
             "status"
         ];
@@ -151,10 +170,29 @@ const updateApplication = async (req, res) => {
 
         if (
             updates.appliedDate !== undefined &&
-            isNaN(Date.parse(updates.appliedDate))
+            !isValidDate(updates.appliedDate)
         ) {
             return res.status(400).json({
                 message: "Please enter a valid applied date"
+            });
+        }
+
+        if (
+            updates.interviewDate &&
+            !isValidDate(updates.interviewDate)
+        ) {
+            return res.status(400).json({
+                message: "Please enter a valid interview date"
+            });
+        }
+
+        if (
+            updates.interviewDate &&
+            updates.appliedDate &&
+            new Date(updates.interviewDate) < new Date(updates.appliedDate)
+        ) {
+            return res.status(400).json({
+                message: "Interview date cannot be before the applied date"
             });
         }
 
@@ -183,6 +221,10 @@ const updateApplication = async (req, res) => {
 
         if (updates.role !== undefined) {
             updates.role = updates.role.trim();
+        }
+
+        if (updates.interviewDate === "") {
+            updates.interviewDate = null;
         }
 
         const application = await Application.findOneAndUpdate(

@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import API from "../services/api";
 
@@ -6,6 +5,7 @@ function ApplicationForm({ onApplicationAdded }) {
     const [company, setCompany] = useState("");
     const [role, setRole] = useState("");
     const [appliedDate, setAppliedDate] = useState("");
+    const [interviewDate, setInterviewDate] = useState("");
     const [jobLink, setJobLink] = useState("");
     const [status, setStatus] = useState("Applied");
 
@@ -19,13 +19,11 @@ function ApplicationForm({ onApplicationAdded }) {
         setError("");
         setSuccess("");
 
-        // Check empty fields
         if (!company.trim() || !role.trim() || !appliedDate) {
             setError("Please fill in all required fields.");
             return;
         }
 
-        // Check job link
         if (jobLink.trim()) {
             try {
                 const url = new URL(jobLink);
@@ -40,6 +38,11 @@ function ApplicationForm({ onApplicationAdded }) {
             }
         }
 
+        if (interviewDate && interviewDate < appliedDate) {
+            setError("Interview date cannot be before the applied date.");
+            return;
+        }
+
         setLoading(true);
 
         try {
@@ -47,6 +50,7 @@ function ApplicationForm({ onApplicationAdded }) {
                 company: company.trim(),
                 role: role.trim(),
                 appliedDate,
+                interviewDate: interviewDate || null,
                 jobLink: jobLink.trim(),
                 status
             });
@@ -54,6 +58,7 @@ function ApplicationForm({ onApplicationAdded }) {
             setCompany("");
             setRole("");
             setAppliedDate("");
+            setInterviewDate("");
             setJobLink("");
             setStatus("Applied");
 
@@ -72,12 +77,14 @@ function ApplicationForm({ onApplicationAdded }) {
 
     return (
         <section className="form-section">
+
             <h2>Add New Application</h2>
 
             {error && <p className="error-message">{error}</p>}
             {success && <p className="success-message">{success}</p>}
 
             <form onSubmit={handleSubmit}>
+
                 <label>Company Name</label>
                 <input
                     type="text"
@@ -104,6 +111,13 @@ function ApplicationForm({ onApplicationAdded }) {
                     required
                 />
 
+                <label>Interview Date (Optional)</label>
+                <input
+                    type="date"
+                    value={interviewDate}
+                    onChange={(e) => setInterviewDate(e.target.value)}
+                />
+
                 <label>Job Link</label>
                 <input
                     type="url"
@@ -127,7 +141,9 @@ function ApplicationForm({ onApplicationAdded }) {
                 <button type="submit" disabled={loading}>
                     {loading ? "Adding..." : "Add Application"}
                 </button>
+
             </form>
+
         </section>
     );
 }

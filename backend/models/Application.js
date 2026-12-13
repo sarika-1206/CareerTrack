@@ -1,4 +1,3 @@
-
 const mongoose = require("mongoose");
 
 const applicationSchema = new mongoose.Schema(
@@ -26,6 +25,11 @@ const applicationSchema = new mongoose.Schema(
             required: true
         },
 
+        interviewDate: {
+            type: Date,
+            default: null
+        },
+
         jobLink: {
             type: String,
             trim: true,
@@ -34,22 +38,11 @@ const applicationSchema = new mongoose.Schema(
 
         status: {
             type: String,
-            enum: [
-                "Applied",
-                "Shortlisted",
-                "Interview",
-                "Selected",
-                "Rejected"
-            ],
+            enum: ["Applied", "Shortlisted", "Interview", "Selected", "Rejected"],
             default: "Applied"
         }
     },
-    {
-        timestamps: true
-    }
+    { timestamps: true }
 );
 
-module.exports = mongoose.model(
-    "Application",
-    applicationSchema
-);
+module.exports = mongoose.model("Application", applicationSchema);
